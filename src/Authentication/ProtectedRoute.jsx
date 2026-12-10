@@ -1,12 +1,25 @@
-import { Navigate } from 'react-router-dom';
-import { useAuth } from './AuthContext.jsx';
+import { Navigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 
 export default function ProtectedRoute({ children, allowedRole }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
-  if (!user) return <Navigate to="/login" replace />;
-  if (allowedRole && user.role !== allowedRole) {
-    return <Navigate to={user.role === 'admin' ? '/admin' : '/worker'} replace />;
+  if (loading) {
+    return <p>Loading GreenShare...</p>;
   }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRole && user.role !== allowedRole) {
+    return (
+      <Navigate
+        to={user.role === "admin" ? "/admin" : "/worker"}
+        replace
+      />
+    );
+  }
+
   return children;
 }
