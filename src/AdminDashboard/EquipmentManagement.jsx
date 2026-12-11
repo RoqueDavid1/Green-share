@@ -1,27 +1,56 @@
 import { useState } from 'react';
 import EquipmentForm from './EquipmentForm.jsx';
+import { collection, addDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
+import { db } from '../firebase.js';
 
 export default function EquipmentManagement({ equipment, setEquipment, libraries }) {
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
 
-  const libName = (id) => libraries.find((l) => String(l.id) === String(id))?.name ?? 'Unknown';
+  const libName = (id) => {
+  const equipmentLibraryId = String(id ?? '').trim();
 
-  const save = (item) => {
+  const library = libraries.find(
+    (l) => String(l.id ?? '').trim() === equipmentLibraryId
+  );
+
+  return library?.name?.trim() || 'Unknown';
+};
+
+  const save = async (item) => {
+  try {
     if (editing) {
-      setEquipment(equipment.map((e) => (e.id === editing.id ? { ...e, ...item } : e)));
+      await updateDoc(doc(db, 'equipment', editing.id), item);
+
+      setEquipment(equipment.map((e) =>
+        e.id === editing.id ? { ...e, ...item } : e
+      ));
     } else {
-      setEquipment([...equipment, { ...item, id: Date.now() }]);
+      const result = await addDoc(collection(db, 'equipment'), item);
+
+      setEquipment([...equipment, { ...item, id: result.id }]);
     }
+
     setEditing(null);
     setAdding(false);
-  };
+  } catch (error) {
+    console.error('Error saving equipment:', error);
+    alert('Could not save equipment. Please try again.');
+  }
+};
 
-  const remove = (item) => {
-    if (window.confirm(`Delete "${item.name}"?`)) {
-      setEquipment(equipment.filter((e) => e.id !== item.id));
-    }
-  };
+  const remove = async (item) => {
+  if (!window.confirm(`Delete "${item.name}"?`)) return;
+
+  try {
+    await deleteDoc(doc(db, 'equipment', item.id));
+
+    setEquipment(equipment.filter((e) => e.id !== item.id));
+  } catch (error) {
+    console.error('Error deleting equipment:', error);
+    alert('Could not delete equipment. Please try again.');
+  }
+};
 
   return (
     <section>
@@ -47,7 +76,7 @@ export default function EquipmentManagement({ equipment, setEquipment, libraries
               <td>{e.name}</td>
               <td>{e.category}</td>
               <td>{libName(e.libraryId)}</td>
-              <td>{e.status}</td>
+              <td>{Number(e.available ?? 0) > 0 ? 'Available' : 'Unavailable'}</td>
               <td>
                 <button onClick={() => { setAdding(false); setEditing(e); }}>Edit</button>{' '}
                 <button onClick={() => remove(e)}>Delete</button>

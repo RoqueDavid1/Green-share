@@ -1,5 +1,5 @@
 export default function InventoryOverview({ equipment, libraries, reservations }) {
-  const available = equipment.filter((e) => e.status === 'available').length;
+  const available = equipment.filter((e) => Number(e.available ?? 0) > 0).length;
   const active = reservations.filter((r) => r.status === 'active' || r.status === 'pending').length;
 
   const cards = [

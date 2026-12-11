@@ -1,26 +1,88 @@
-import { useMemo, useState } from 'react';
-import { equipment } from '../data/mockData.js';
+import { useEffect, useMemo, useState } from 'react';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '../firebase.js';
 import SearchFilters from './SearchFilters.jsx';
 import EquipmentList from './EquipmentList.jsx';
 
 export default function EquipmentSearch() {
+  const [equipment, setEquipment] = useState([]);
+  const [libraries, setLibraries] = useState([]);
   const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
   const [filters, setFilters] = useState({
     category: '',
     libraryId: '',
     availableOnly: false,
   });
 
+  useEffect(() => {
+    const loadEquipment = async () => {
+      try {
+        setLoading(true);
+        setError('');
+
+        const [equipmentSnapshot, librariesSnapshot] = await Promise.all([
+  getDocs(collection(db, 'equipment')),
+  getDocs(collection(db, 'libraries'))
+]);
+
+const equipmentData = equipmentSnapshot.docs.map((document) => ({
+  ...document.data(),
+  id: document.id,
+}));
+
+const librariesData = librariesSnapshot.docs.map((document) => ({
+  ...document.data(),
+  id: document.id,
+}));
+
+setEquipment(equipmentData);
+setLibraries(librariesData);
+      } catch (err) {
+        console.error('Error loading equipment:', err);
+        setError('Could not load equipment. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadEquipment();
+  }, []);
+
   const results = useMemo(() => {
     return equipment.filter((item) => {
-      const matchesQuery = item.name.toLowerCase().includes(query.toLowerCase());
-      const matchesCategory = !filters.category || item.category === filters.category;
-      const matchesLibrary = !filters.libraryId || item.libraryId === Number(filters.libraryId);
-      const matchesStock = !filters.availableOnly || item.available > 0;
+      const matchesQuery = (item.name ?? '')
+        .toLowerCase()
+        .includes(query.toLowerCase());
 
-      return matchesQuery && matchesCategory && matchesLibrary && matchesStock;
+      const matchesCategory =
+        !filters.category || item.category === filters.category;
+
+      const matchesLibrary =
+        !filters.libraryId ||
+        String(item.libraryId ?? '').trim() === String(filters.libraryId).trim();
+
+      const matchesStock =
+        !filters.availableOnly || Number(item.available ?? 0) > 0;
+
+      return (
+        matchesQuery &&
+        matchesCategory &&
+        matchesLibrary &&
+        matchesStock
+      );
     });
-  }, [query, filters]);
+  }, [equipment, query, filters]);
+
+  if (loading) {
+    return <p>Loading equipment...</p>;
+  }
+
+  if (error) {
+    return <p role="alert">{error}</p>;
+  }
 
   return (
     <section>
@@ -36,6 +98,7 @@ export default function EquipmentSearch() {
       />
 
       <SearchFilters filters={filters} onChange={setFilters} />
+
       <EquipmentList items={results} />
     </section>
   );
