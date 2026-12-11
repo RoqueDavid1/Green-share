@@ -2,20 +2,29 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './Authentication/LoginPage.jsx';
 import ProtectedRoute from './Authentication/ProtectedRoute.jsx';
 import WorkerDashboard from './WorkerDashboard/WorkerDashboard.jsx';
+import EquipmentSearch from './WorkerDashboard/EquipmentSearch.jsx';
+import EquipmentDetails from './WorkerDashboard/EquipmentDetails.jsx';
+import MyReservations from './WorkerDashboard/ReservationConfirmation.jsx';
 import AdminDashboard from './AdminDashboard/AdminDashboard.jsx';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+
       <Route
-        path="/worker/*"
+        path="/worker"
         element={
           <ProtectedRoute allowedRole="worker">
             <WorkerDashboard />
           </ProtectedRoute>
         }
-      />
+      >
+        <Route index element={<EquipmentSearch />} />
+        <Route path="equipment/:id" element={<EquipmentDetails />} />
+        <Route path="reservations" element={<MyReservations />} />
+      </Route>
+
       <Route
         path="/admin/*"
         element={
@@ -24,6 +33,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );

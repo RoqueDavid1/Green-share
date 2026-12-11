@@ -28,6 +28,15 @@ export default function NavigationBar() {
       </Link>
 
       <nav style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+        {user?.role === 'worker' && (
+          <Link
+            to="/worker/reservations"
+            style={{ color: 'white', textDecoration: 'none' }}
+          >
+            My Reservations
+          </Link>
+        )}
+
         <span>{user?.email}</span>
         <button onClick={handleLogout}>Log out</button>
       </nav>

@@ -99,7 +99,7 @@ setLibraries(librariesData);
 
       <SearchFilters filters={filters} onChange={setFilters} />
 
-      <EquipmentList items={results} />
+      <EquipmentList items={results} libraries={libraries} />
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import EquipmentCard from './EquipmentCard.jsx';
 
-export default function EquipmentList({ items }) {
+export default function EquipmentList({ items, libraries }) {
   if (items.length === 0) {
     return <p>No equipment matches your search.</p>;
   }
@@ -14,7 +14,7 @@ export default function EquipmentList({ items }) {
       }}
     >
       {items.map((item) => (
-        <EquipmentCard key={item.id} item={item} />
+        <EquipmentCard key={item.id} item={item} libraries={libraries} />
       ))}
     </div>
   );
