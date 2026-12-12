@@ -54,9 +54,11 @@ setLibraries(librariesData);
 
   const results = useMemo(() => {
     return equipment.filter((item) => {
-      const matchesQuery = (item.name ?? '')
-        .toLowerCase()
-        .includes(query.toLowerCase());
+      const searchText = query.toLowerCase();
+
+  const matchesQuery =
+  (item.name ?? '').toLowerCase().includes(searchText) ||
+  (item.description ?? '').toLowerCase().includes(searchText);
 
       const matchesCategory =
         !filters.category || item.category === filters.category;
@@ -95,14 +97,23 @@ setLibraries(librariesData);
         aria-label="Search equipment"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        style={{ width: '100%', padding: '0.5rem' }}
+        style={{
+  display: 'block',
+  width: '100%',
+  padding: '12px',
+  margin: '15px 0',
+  border: '2px solid black',
+  borderRadius: '5px',
+  backgroundColor: 'white',
+  color: 'black'
+}}
       />
 
       <SearchFilters filters={filters} onChange={setFilters} />
 
-<MapView libraries={libraries} equipment={results} />
-
 <EquipmentList items={results} libraries={libraries} />
+
+<MapView libraries={libraries} equipment={results} />
     </section>
   );
 }

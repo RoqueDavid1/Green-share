@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   collection,
   getDocs,
+  getDoc,
   doc,
   runTransaction
 } from 'firebase/firestore';
@@ -18,6 +19,7 @@ export default function EquipmentDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reservationDate, setReservationDate] = useState('');
+  const [dateAvailability, setDateAvailability] = useState(null);
   const [reservationQuantity, setReservationQuantity] = useState(1);
   const [reservationMessage, setReservationMessage] = useState('');
   const [booking, setBooking] = useState(false);
@@ -66,6 +68,41 @@ export default function EquipmentDetails() {
 
     loadEquipment();
   }, [id]);
+
+  useEffect(() => {
+  const loadDateAvailability = async () => {
+    if (!reservationDate || !item) {
+      setDateAvailability(null);
+      return;
+    }
+
+    try {
+      const availabilityRef = doc(
+        db,
+        'availability',
+        `${id}_${reservationDate}`
+      );
+
+      const snapshot = await getDoc(availabilityRef);
+
+      const reservedQuantity = snapshot.exists()
+        ? Number(snapshot.data().reservedQuantity ?? 0)
+        : 0;
+
+      const remaining = Math.max(
+        0,
+        Number(item.quantity ?? 0) - reservedQuantity
+      );
+
+      setDateAvailability(remaining);
+    } catch (err) {
+      console.error('Error loading date availability:', err);
+      setDateAvailability(null);
+    }
+  };
+
+  loadDateAvailability();
+}, [id, reservationDate, item]);
 
   const handleReservation = async () => {
   if (!user || user.role !== 'worker') {
@@ -190,8 +227,14 @@ transaction.set(availabilityRef, {
           ({library?.address ?? 'Address unavailable'})
         </li>
         <li>
-          Availability: {Number(item.available ?? 0)} of {Number(item.quantity ?? 0)}
-        </li>
+  Availability: {
+    reservationDate
+      ? dateAvailability === null
+        ? 'Checking...'
+        : `${dateAvailability} of ${item.quantity} available for ${new Date(`${reservationDate}T12:00:00`).toLocaleDateString('en-GB')}`
+      : `${item.available ?? 0} of ${item.quantity ?? 0} overall`
+  }
+</li>
       </ul>
 
       {inStock && user?.role === 'worker' ? (
