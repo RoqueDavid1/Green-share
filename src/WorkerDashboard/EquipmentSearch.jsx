@@ -3,6 +3,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase.js';
 import SearchFilters from './SearchFilters.jsx';
 import EquipmentList from './EquipmentList.jsx';
+import MapView from '../SharedComponents/MapView/Mapview';
 
 export default function EquipmentSearch() {
   const [equipment, setEquipment] = useState([]);
@@ -99,7 +100,9 @@ setLibraries(librariesData);
 
       <SearchFilters filters={filters} onChange={setFilters} />
 
-      <EquipmentList items={results} libraries={libraries} />
+<MapView libraries={libraries} equipment={results} />
+
+<EquipmentList items={results} libraries={libraries} />
     </section>
   );
 }
