@@ -92,7 +92,8 @@ export default function AllReservations({ reservations, equipment, libraries }) 
           transaction.set(oldAvailabilityRef, {
             equipmentId: reservation.equipmentId,
             date: editDate,
-            reservedQuantity: updatedReserved
+            reservedQuantity: updatedReserved,
+            lastReservationId: reservationRef.id
           }, { merge: true });
 
         } else {
