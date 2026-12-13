@@ -1,0 +1,148 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data.role;
+    }
+
+    function isAdmin() {
+      return signedIn() && userRole() == 'admin';
+    }
+
+    function isWorker() {
+      return signedIn() && userRole() == 'worker';
+    }
+
+    function validDate(date) {
+      return date in [
+        '2027-02-01',
+        '2027-02-02',
+        '2027-02-03'
+      ];
+    }
+
+    // USER PROFILES
+    match /users/{userId} {
+      allow read: if signedIn()
+                  && request.auth.uid == userId;
+
+      allow create: if signedIn()
+                    && request.auth.uid == userId
+                    && request.resource.data.role == 'worker';
+
+      allow update, delete: if false;
+    }
+
+    // LIBRARIES
+    match /libraries/{libraryId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // EQUIPMENT
+    match /equipment/{equipmentId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // RESERVATIONS
+    match /reservations/{reservationId} {
+
+      allow read: if signedIn()
+        && (
+          resource.data.userId == request.auth.uid
+          || isAdmin()
+        );
+
+      allow create: if isWorker()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Active'
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity > 0
+        && validDate(request.resource.data.date)
+        && request.resource.data.equipmentId is string
+        && request.resource.data.equipmentName is string
+        && request.resource.data.libraryId is string;
+
+      allow update: if (
+      isAdmin()
+        && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(['date', 'quantity'])
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity > 0
+        && validDate(request.resource.data.date)
+        )
+      ||
+        (
+          isWorker()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.equipmentId == resource.data.equipmentId
+          && request.resource.data.equipmentName == resource.data.equipmentName
+          && request.resource.data.libraryId == resource.data.libraryId
+          && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly(['date', 'quantity', 'status'])
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity > 0
+          && validDate(request.resource.data.date)
+          && (
+            request.resource.data.status == resource.data.status
+            ||
+            (
+              resource.data.status == 'Active'
+              && request.resource.data.status == 'Cancelled'
+            )
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // AVAILABILITY
+    match /availability/{availabilityId} {
+
+      allow read: if signedIn();
+
+      // Create availability records
+      allow create: if signedIn()
+        && (isWorker() || isAdmin())
+        && request.resource.data.equipmentId is string
+        && validDate(request.resource.data.date)
+        && request.resource.data.reservedQuantity is int
+        && request.resource.data.reservedQuantity >= 0
+        && exists(
+          /databases/$(database)/documents/equipment/$(request.resource.data.equipmentId)
+        )
+        && request.resource.data.reservedQuantity <=
+          get(
+            /databases/$(database)/documents/equipment/$(request.resource.data.equipmentId)
+          ).data.quantity;
+
+      // Update availability records
+      allow update: if signedIn()
+        && (isWorker() || isAdmin())
+        && request.resource.data.equipmentId == resource.data.equipmentId
+        && request.resource.data.date == resource.data.date
+        && validDate(request.resource.data.date)
+        && request.resource.data.reservedQuantity is int
+        && request.resource.data.reservedQuantity >= 0
+        && request.resource.data.reservedQuantity <=
+          get(
+            /databases/$(database)/documents/equipment/$(resource.data.equipmentId)
+          ).data.quantity;
+
+      allow delete: if false;
+    }
+
+  }
+}
