@@ -127,6 +127,7 @@ export default function EquipmentDetails() {
     setReservationMessage('');
 
     await runTransaction(db, async (transaction) => {
+      const reservationRef = doc(collection(db, 'reservations'));
       const equipmentRef = doc(db, 'equipment', id);
       const equipmentSnapshot = await transaction.get(equipmentRef);
 
@@ -157,13 +158,11 @@ const remaining = totalStock - alreadyReserved;
 transaction.set(availabilityRef, {
   equipmentId: id,
   date: reservationDate,
-  reservedQuantity: alreadyReserved + quantity
-});
+  reservedQuantity: alreadyReserved + quantity,
+  lastReservationId: reservationRef.id
+}); 
 
-
-      const reservationRef = doc(collection(db, 'reservations'));
-
-      transaction.set(reservationRef, {
+        transaction.set(reservationRef, {
         userId: user.uid,
         userEmail: user.email,
         userName: user.displayName ?? '',

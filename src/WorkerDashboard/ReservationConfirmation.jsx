@@ -185,17 +185,20 @@ export default function MyReservations() {
 
         if (editDate === reservationData.date) {
           transaction.update(oldAvailabilityRef, {
-            reservedQuantity: oldReserved - oldQuantity + quantity
+            reservedQuantity: oldReserved - oldQuantity + quantity,
+            lastReservationId: reservationRef.id
           });
         } else {
           transaction.update(oldAvailabilityRef, {
-            reservedQuantity: oldReserved - oldQuantity
+            reservedQuantity: oldReserved - oldQuantity,
+            lastReservationId: reservationRef.id
           });
 
           transaction.set(newAvailabilityRef, {
             equipmentId: reservationData.equipmentId,
             date: editDate,
-            reservedQuantity: newReserved + quantity
+            reservedQuantity: newReserved + quantity,
+            lastReservationId: reservationRef.id
           });
         }
 
@@ -282,7 +285,8 @@ export default function MyReservations() {
         }
 
         transaction.update(availabilityRef, {
-          reservedQuantity: currentReserved - quantity
+          reservedQuantity: currentReserved - quantity,
+          lastReservationId: reservationRef.id
         });
 
         transaction.update(reservationRef, {

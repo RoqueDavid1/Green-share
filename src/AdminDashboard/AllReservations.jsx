@@ -103,13 +103,15 @@ export default function AllReservations({ reservations, equipment, libraries }) 
           transaction.set(oldAvailabilityRef, {
             equipmentId: reservation.equipmentId,
             date: reservation.date,
-            reservedQuantity: oldReserved - Number(reservation.quantity)
+            reservedQuantity: oldReserved - Number(reservation.quantity),
+            lastReservationId: reservationRef.id
           }, { merge: true });
 
           transaction.set(newAvailabilityRef, {
             equipmentId: reservation.equipmentId,
             date: editDate,
-            reservedQuantity: newReserved + quantity
+            reservedQuantity: newReserved + quantity,
+            lastReservationId: reservationRef.id
           }, { merge: true });
         }
 
@@ -167,7 +169,8 @@ export default function AllReservations({ reservations, equipment, libraries }) 
 
           transaction.update(availabilityRef, {
             reservedQuantity:
-              reservedQuantity - Number(currentReservation.quantity)
+              reservedQuantity - Number(currentReservation.quantity),
+              lastReservationId: reservationRef.id
           });
         }
 
