@@ -3,6 +3,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // AUTHENTICATION AND ROLES
+
     function signedIn() {
       return request.auth != null;
     }
@@ -29,31 +31,109 @@ service cloud.firestore {
       ];
     }
 
+    // RESERVATION CONTRIBUTIONS
+
+    function reservationContributionBefore(reservationId, equipmentId, date) {
+      let path = /databases/$(database)/documents/reservations/$(reservationId);
+
+      return exists(path)
+        && get(path).data.status == 'Active'
+        && get(path).data.equipmentId == equipmentId
+        && get(path).data.date == date
+        ? get(path).data.quantity
+        : 0;
+    }
+
+    function reservationContributionAfter(reservationId, equipmentId, date) {
+      let path = /databases/$(database)/documents/reservations/$(reservationId);
+
+      return existsAfter(path)
+        && getAfter(path).data.status == 'Active'
+        && getAfter(path).data.equipmentId == equipmentId
+        && getAfter(path).data.date == date
+        ? getAfter(path).data.quantity
+        : 0;
+    }
+
+    // CHECK MATCHING AVAILABILITY CHANGE
+
+    function availabilityDeltaMatches(reservationId, equipmentId, date, expectedDelta) {
+      let path = /databases/$(database)/documents/availability/$(equipmentId + '_' + date);
+
+      return existsAfter(path)
+        && getAfter(path).data.lastReservationId == reservationId
+        && (
+          getAfter(path).data.reservedQuantity
+          - (exists(path) ? get(path).data.reservedQuantity : 0)
+        ) == expectedDelta;
+    }
+
+    // CHECK BOTH DATES WHEN A RESERVATION IS EDITED
+
+    function reservationAvailabilityMatches(reservationId, equipmentId, oldDate, newDate) {
+      let oldDelta =
+        reservationContributionAfter(reservationId, equipmentId, oldDate)
+        - reservationContributionBefore(reservationId, equipmentId, oldDate);
+
+      let newDelta =
+        reservationContributionAfter(reservationId, equipmentId, newDate)
+        - reservationContributionBefore(reservationId, equipmentId, newDate);
+
+      return oldDate == newDate
+        ? availabilityDeltaMatches(
+            reservationId,
+            equipmentId,
+            oldDate,
+            oldDelta
+          )
+        : availabilityDeltaMatches(
+            reservationId,
+            equipmentId,
+            oldDate,
+            oldDelta
+          )
+          && availabilityDeltaMatches(
+            reservationId,
+            equipmentId,
+            newDate,
+            newDelta
+          );
+    }
+
     // USER PROFILES
+
     match /users/{userId} {
+
       allow read: if signedIn()
-                  && request.auth.uid == userId;
+        && request.auth.uid == userId;
 
       allow create: if signedIn()
-                    && request.auth.uid == userId
-                    && request.resource.data.role == 'worker';
+        && request.auth.uid == userId
+        && request.resource.data.role == 'worker';
 
       allow update, delete: if false;
     }
 
     // LIBRARIES
+
     match /libraries/{libraryId} {
+
       allow read: if signedIn();
+
       allow write: if isAdmin();
     }
 
     // EQUIPMENT
+
     match /equipment/{equipmentId} {
+
       allow read: if signedIn();
+
       allow write: if isAdmin();
     }
 
     // RESERVATIONS
+
     match /reservations/{reservationId} {
 
       allow read: if signedIn()
@@ -61,6 +141,8 @@ service cloud.firestore {
           resource.data.userId == request.auth.uid
           || isAdmin()
         );
+
+      // CREATE: Must be paired with an availability increase.
 
       allow create: if isWorker()
         && request.resource.data.userId == request.auth.uid
@@ -70,67 +152,128 @@ service cloud.firestore {
         && validDate(request.resource.data.date)
         && request.resource.data.equipmentId is string
         && request.resource.data.equipmentName is string
-        && request.resource.data.libraryId is string;
+        && request.resource.data.libraryId is string
+        && availabilityDeltaMatches(
+          reservationId,
+          request.resource.data.equipmentId,
+          request.resource.data.date,
+          request.resource.data.quantity
+        );
+
+      // UPDATE: Must be paired with matching availability changes.
 
       allow update: if (
-      isAdmin()
-        && request.resource.data.diff(resource.data)
+
+        // ADMIN EDIT
+
+        (
+          isAdmin()
+          && resource.data.status == 'Active'
+          && request.resource.data.diff(resource.data)
             .affectedKeys()
             .hasOnly(['date', 'quantity'])
-        && request.resource.data.quantity is int
-        && request.resource.data.quantity > 0
-        && validDate(request.resource.data.date)
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity > 0
+          && validDate(request.resource.data.date)
         )
-      ||
+
+        ||
+
+        // WORKER EDIT OR CANCELLATION
+
         (
           isWorker()
           && resource.data.userId == request.auth.uid
+          && resource.data.status == 'Active'
           && request.resource.data.userId == resource.data.userId
           && request.resource.data.equipmentId == resource.data.equipmentId
           && request.resource.data.equipmentName == resource.data.equipmentName
           && request.resource.data.libraryId == resource.data.libraryId
           && request.resource.data.diff(resource.data)
-              .affectedKeys()
-              .hasOnly(['date', 'quantity', 'status'])
+            .affectedKeys()
+            .hasOnly(['date', 'quantity', 'status'])
           && request.resource.data.quantity is int
           && request.resource.data.quantity > 0
           && validDate(request.resource.data.date)
           && (
-            request.resource.data.status == resource.data.status
+            request.resource.data.status == 'Active'
             ||
-            (
-              resource.data.status == 'Active'
-              && request.resource.data.status == 'Cancelled'
-            )
+            request.resource.data.status == 'Cancelled'
+          )
+        )
+
+      )
+
+      && reservationAvailabilityMatches(
+        reservationId,
+        resource.data.equipmentId,
+        resource.data.date,
+        request.resource.data.date
+      );
+
+      // DELETE: An active reservation must release its availability.
+
+      allow delete: if isAdmin()
+        && (
+          resource.data.status != 'Active'
+          ||
+          availabilityDeltaMatches(
+            reservationId,
+            resource.data.equipmentId,
+            resource.data.date,
+            -resource.data.quantity
           )
         );
-
-      allow delete: if isAdmin();
     }
 
     // AVAILABILITY
+
     match /availability/{availabilityId} {
 
       allow read: if signedIn();
 
-      // Create availability records
+      // CREATE
+
       allow create: if signedIn()
         && (isWorker() || isAdmin())
+        && request.resource.data.keys().hasOnly([
+          'equipmentId',
+          'date',
+          'reservedQuantity',
+          'lastReservationId'
+        ])
         && request.resource.data.equipmentId is string
         && validDate(request.resource.data.date)
         && request.resource.data.reservedQuantity is int
-        && request.resource.data.reservedQuantity >= 0
+        && request.resource.data.reservedQuantity > 0
+        && request.resource.data.lastReservationId is string
         && exists(
           /databases/$(database)/documents/equipment/$(request.resource.data.equipmentId)
         )
         && request.resource.data.reservedQuantity <=
           get(
             /databases/$(database)/documents/equipment/$(request.resource.data.equipmentId)
-          ).data.quantity;
+          ).data.quantity
+        && reservationContributionAfter(
+          request.resource.data.lastReservationId,
+          request.resource.data.equipmentId,
+          request.resource.data.date
+        )
+        -
+        reservationContributionBefore(
+          request.resource.data.lastReservationId,
+          request.resource.data.equipmentId,
+          request.resource.data.date
+        )
+        == request.resource.data.reservedQuantity;
 
-      // Update availability records
+      // UPDATE
+
       allow update: if signedIn()
         && (isWorker() || isAdmin())
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['reservedQuantity', 'lastReservationId'])
         && request.resource.data.equipmentId == resource.data.equipmentId
         && request.resource.data.date == resource.data.date
         && validDate(request.resource.data.date)
@@ -139,10 +282,28 @@ service cloud.firestore {
         && request.resource.data.reservedQuantity <=
           get(
             /databases/$(database)/documents/equipment/$(resource.data.equipmentId)
-          ).data.quantity;
+          ).data.quantity
+        && request.resource.data.lastReservationId is string
+        && (
+          reservationContributionAfter(
+            request.resource.data.lastReservationId,
+            resource.data.equipmentId,
+            resource.data.date
+          )
+          -
+          reservationContributionBefore(
+            request.resource.data.lastReservationId,
+            resource.data.equipmentId,
+            resource.data.date
+          )
+        )
+        ==
+        (
+          request.resource.data.reservedQuantity
+          - resource.data.reservedQuantity
+        );
 
       allow delete: if false;
     }
-
   }
 }

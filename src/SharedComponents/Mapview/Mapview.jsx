@@ -9,8 +9,8 @@ function FitMapToLibraries({ libraries }) {
   useEffect(() => {
     if (libraries.length > 0) {
       const positions = libraries.map((library) => [
-        library.lat,
-        library.lng
+        Number(library.lat),
+        Number(library.lng)
       ]);
 
       map.fitBounds(positions, { padding: [50, 50] });
@@ -20,7 +20,17 @@ function FitMapToLibraries({ libraries }) {
   return null;
 }
 
-export default function MapView({ libraries, equipment }) {
+export default function MapView({ libraries = [], equipment = [] }) {
+  const validLibraries = libraries.filter(
+    (library) =>
+      Number.isFinite(Number(library.lat)) &&
+      Number.isFinite(Number(library.lng)) &&
+      library.lat !== '' &&
+      library.lng !== '' &&
+      library.lat !== null &&
+      library.lng !== null
+  );
+
   return (
     <div>
       <h2>Community Libraries Map</h2>
@@ -34,16 +44,16 @@ export default function MapView({ libraries, equipment }) {
           attribution='&copy; OpenStreetMap contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {libraries.map((library) => (
-  <MapMarker
-    key={library.id}
-    library={library}
-    equipment={equipment}
-  />
-))}
 
-<FitMapToLibraries libraries={libraries} />
+        {validLibraries.map((library) => (
+          <MapMarker
+            key={library.id}
+            library={library}
+            equipment={equipment}
+          />
+        ))}
 
+        <FitMapToLibraries libraries={validLibraries} />
       </MapContainer>
     </div>
   );
