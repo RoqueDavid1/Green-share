@@ -6,10 +6,17 @@ import EquipmentSearch from './WorkerDashboard/EquipmentSearch.jsx';
 import EquipmentDetails from './WorkerDashboard/EquipmentDetails.jsx';
 import MyReservations from './WorkerDashboard/ReservationConfirmation.jsx';
 import AdminDashboard from './AdminDashboard/AdminDashboard.jsx';
+import HomePage from './HomePage.jsx';
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/equipment/:id" element={<EquipmentDetails />} />
+      <Route
+  path="/equipment"
+  element={<EquipmentSearch publicMode={true} />}
+/>
       <Route path="/login" element={<LoginPage />} />
 
       <Route

@@ -1,0 +1,214 @@
+/* =========================
+   GreenShare Homepage
+========================= */
+
+.homepage {
+  font-family: Arial, sans-serif;
+  color: #263b2d;
+  background: #ffffff;
+  margin: 0;
+}
+
+/* Navigation */
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.home-logo {
+  font-size: 26px;
+  font-weight: bold;
+  color: #287447;
+}
+
+.home-header nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.home-header nav a {
+  text-decoration: none;
+  color: #354b3b;
+  font-weight: 600;
+}
+
+.home-header nav a:hover {
+  color: #287447;
+}
+
+.home-login {
+  background: #287447;
+  color: white !important;
+  padding: 11px 24px;
+  border-radius: 6px;
+}
+
+/* Hero Section */
+
+.hero-section {
+  min-height: 430px;
+  display: flex;
+  align-items: center;
+  padding: 60px 10%;
+  background: #eaf4ec;
+}
+
+.hero-content {
+  max-width: 680px;
+}
+
+.hero-content h1 {
+  font-size: 46px;
+  line-height: 1.2;
+  color: #205b37;
+  margin-bottom: 22px;
+}
+
+.hero-content p {
+  font-size: 18px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+}
+
+.hero-button {
+  display: inline-block;
+  background: #287447;
+  color: white;
+  padding: 14px 28px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.hero-button:hover {
+  background: #195832;
+}
+
+/* General Sections */
+
+.about-section,
+.how-section,
+.equipment-section,
+.why-section {
+  padding: 65px 8%;
+  text-align: center;
+}
+
+.homepage h2 {
+  color: #205b37;
+  font-size: 30px;
+  margin-bottom: 22px;
+}
+
+.about-section p {
+  max-width: 750px;
+  margin: auto;
+  line-height: 1.8;
+  font-size: 17px;
+}
+
+/* How It Works */
+
+.how-section {
+  background: #f4f8f4;
+}
+
+.how-cards,
+.why-cards {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin-top: 35px;
+}
+
+.how-card,
+.why-cards > div {
+  flex: 1;
+  max-width: 300px;
+  background: white;
+  padding: 30px 22px;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.how-card h3,
+.why-cards h3 {
+  color: #287447;
+}
+
+.how-card p,
+.why-cards p {
+  line-height: 1.7;
+}
+
+/* Featured Equipment */
+
+.featured-equipment {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin: 35px 0;
+}
+
+.equipment-card {
+  background: #eaf4ec;
+  padding: 25px;
+  min-width: 150px;
+  border-radius: 9px;
+  font-weight: bold;
+  color: #205b37;
+}
+
+/* Footer */
+
+.home-footer {
+  background: #205b37;
+  color: white;
+  text-align: center;
+  padding: 35px 20px;
+}
+
+.home-footer h3 {
+  font-size: 25px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 768px) {
+  .home-header {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .home-header nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .hero-section {
+    padding: 50px 7%;
+  }
+
+  .hero-content h1 {
+    font-size: 34px;
+  }
+
+  .how-cards,
+  .why-cards {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .how-card,
+  .why-cards > div {
+    width: 100%;
+  }
+}

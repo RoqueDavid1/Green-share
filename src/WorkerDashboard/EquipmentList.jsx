@@ -1,6 +1,6 @@
 import EquipmentCard from './EquipmentCard.jsx';
 
-export default function EquipmentList({ items, libraries }) {
+export default function EquipmentList({ items, libraries, publicMode = false }) {
   if (items.length === 0) {
     return <p>No equipment matches your search.</p>;
   }
@@ -14,7 +14,12 @@ export default function EquipmentList({ items, libraries }) {
       }}
     >
       {items.map((item) => (
-        <EquipmentCard key={item.id} item={item} libraries={libraries} />
+        <EquipmentCard
+  key={item.id}
+  item={item}
+  libraries={libraries}
+  publicMode={publicMode}
+/>
       ))}
     </div>
   );

@@ -36,6 +36,12 @@ before(async () => {
     await setDoc(doc(db, "users", "worker1"), { role: "worker" });
     await setDoc(doc(db, "users", "worker2"), { role: "worker" });
     await setDoc(doc(db, "users", "admin1"), { role: "admin" });
+    
+    // LIBRARIES
+await setDoc(doc(db, "libraries", "library1"), {
+  name: "Test Community Library",
+  address: "10 High Street",
+});
 
     // EQUIPMENT
     await setDoc(doc(db, "equipment", "equipment1"), {
@@ -47,6 +53,13 @@ before(async () => {
       name: "Worker Edit Test Equipment",
       quantity: 3,
     });
+
+    // PUBLIC AVAILABILITY TESTS
+test("Unauthenticated users can read availability", async () => {
+  const db = testEnv.unauthenticatedContext().firestore();
+
+  await assertSucceeds(getDoc(doc(db, "availability", "availability1")));
+});
 
     // RESERVATIONS
     await setDoc(doc(db, "reservations", "adminTestReservation"), {
@@ -102,10 +115,10 @@ after(async () => {
 
 // EQUIPMENT TESTS
 
-test("Unauthenticated users cannot read equipment", async () => {
+test("Unauthenticated users can read equipment", async () => {
   const db = testEnv.unauthenticatedContext().firestore();
 
-  await assertFails(getDoc(doc(db, "equipment", "equipment1")));
+  await assertSucceeds(getDoc(doc(db, "equipment", "equipment1")));
 });
 
 test("Workers can read equipment", async () => {
@@ -137,6 +150,12 @@ test("Admins can create equipment", async () => {
 });
 
 // LIBRARY TESTS
+
+test("Unauthenticated users can read libraries", async () => {
+  const db = testEnv.unauthenticatedContext().firestore();
+
+  await assertSucceeds(getDoc(doc(db, "libraries", "library1")));
+});
 
 test("Workers cannot create libraries", async () => {
   const db = testEnv.authenticatedContext("worker1").firestore();

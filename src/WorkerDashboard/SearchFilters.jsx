@@ -1,6 +1,6 @@
-import { libraries, categories } from '../data/mockData.js';
+import { categories } from '../data/mockData.js';
 
-export default function SearchFilters({ filters, onChange }) {
+export default function SearchFilters({ filters, onChange, libraries }) {
   const updateFilter = (name, value) => {
     onChange({
       ...filters,

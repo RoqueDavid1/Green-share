@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {
   collection,
@@ -12,6 +12,10 @@ import { useAuth } from '../Authentication/AuthContext.jsx';
 
 export default function EquipmentDetails() {
   const { id } = useParams();
+  const location = useLocation();
+const backPath = location.pathname.startsWith('/equipment/')
+  ? '/equipment'
+  : '/worker';
   const { user } = useAuth();  
 
   const [item, setItem] = useState(null);
@@ -198,7 +202,7 @@ transaction.set(availabilityRef, {
     return (
       <section>
         <p>Equipment not found.</p>
-        <Link to="/worker">Back to search</Link>
+        <Link to={backPath}>Back to search</Link>
       </section>
     );
   }
@@ -213,7 +217,7 @@ transaction.set(availabilityRef, {
 
   return (
     <section>
-      <Link to="/worker">&larr; Back to search</Link>
+      <Link to={backPath}>&larr; Back to search</Link>
 
       <h1>{item.name}</h1>
       <p>{item.description}</p>

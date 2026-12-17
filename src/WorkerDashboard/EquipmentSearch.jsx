@@ -5,7 +5,7 @@ import SearchFilters from './SearchFilters.jsx';
 import EquipmentList from './EquipmentList.jsx';
 import MapView from '../SharedComponents/MapView/Mapview';
 
-export default function EquipmentSearch() {
+export default function EquipmentSearch({ publicMode = false }) {
   const [equipment, setEquipment] = useState([]);
   const [libraries, setLibraries] = useState([]);
   const [query, setQuery] = useState('');
@@ -109,9 +109,17 @@ setLibraries(librariesData);
 }}
       />
 
-      <SearchFilters filters={filters} onChange={setFilters} />
+      <SearchFilters
+  filters={filters}
+  onChange={setFilters}
+  libraries={libraries}
+/>
 
-<EquipmentList items={results} libraries={libraries} />
+<EquipmentList
+  items={results}
+  libraries={libraries}
+  publicMode={publicMode}
+/>
 
 <MapView libraries={libraries} equipment={results} />
     </section>

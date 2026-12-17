@@ -118,7 +118,7 @@ service cloud.firestore {
 
     match /libraries/{libraryId} {
 
-      allow read: if signedIn();
+      allow read: if true;
 
       allow write: if isAdmin();
     }
@@ -127,7 +127,7 @@ service cloud.firestore {
 
     match /equipment/{equipmentId} {
 
-      allow read: if signedIn();
+      allow read: if true;
 
       allow write: if isAdmin();
     }
@@ -230,7 +230,7 @@ service cloud.firestore {
 
     match /availability/{availabilityId} {
 
-      allow read: if signedIn();
+      allow read: if true;
 
       // CREATE
 

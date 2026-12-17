@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-export default function EquipmentCard({ item, libraries }) {
+export default function EquipmentCard({ item, libraries, publicMode = false }) {
   const library = libraries.find(
     (location) =>
       String(location.id).trim() === String(item.libraryId ?? '').trim()
@@ -26,7 +26,7 @@ export default function EquipmentCard({ item, libraries }) {
   <p style={{ margin: '3px 0' }}>Available: {item.available ?? 0}</p>
   <p style={{ margin: '3px 0' }}>Total quantity: {item.quantity ?? 0}</p>
 
-  <Link to={`/worker/equipment/${item.id}`}>
+  <Link to={`${publicMode ? '/equipment' : '/worker/equipment'}/${item.id}`}>
     View Details
   </Link>
 </article>
