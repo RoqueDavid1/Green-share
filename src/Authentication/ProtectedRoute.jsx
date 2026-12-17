@@ -13,13 +13,19 @@ export default function ProtectedRoute({ children, allowedRole }) {
   }
 
   if (allowedRole && user.role !== allowedRole) {
-    return (
-      <Navigate
-        to={user.role === "admin" ? "/admin" : "/worker"}
-        replace
-      />
-    );
-  }
+  const dashboardRoutes = {
+    worker: "/worker",
+    admin: "/admin",
+    manager: "/manager"
+  };
+
+  return (
+    <Navigate
+      to={dashboardRoutes[user.role] || "/login"}
+      replace
+    />
+  );
+}
 
   return children;
 }

@@ -1,11 +1,13 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './Authentication/LoginPage.jsx';
+import RegisterPage from './Authentication/RegisterPage.jsx';
 import ProtectedRoute from './Authentication/ProtectedRoute.jsx';
 import WorkerDashboard from './WorkerDashboard/WorkerDashboard.jsx';
 import EquipmentSearch from './WorkerDashboard/EquipmentSearch.jsx';
 import EquipmentDetails from './WorkerDashboard/EquipmentDetails.jsx';
 import MyReservations from './WorkerDashboard/ReservationConfirmation.jsx';
 import AdminDashboard from './AdminDashboard/AdminDashboard.jsx';
+import ManagerDashboard from './ManagerDashboard/ManagerDashboard.jsx';
 import HomePage from './HomePage.jsx';
 
 export default function App() {
@@ -18,6 +20,7 @@ export default function App() {
   element={<EquipmentSearch publicMode={true} />}
 />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
       <Route
         path="/worker"
@@ -41,6 +44,14 @@ export default function App() {
         }
       />
 
+      <Route
+  path="/manager/*"
+  element={
+    <ProtectedRoute allowedRole="manager">
+      <ManagerDashboard />
+    </ProtectedRoute>
+  }
+/>
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   );

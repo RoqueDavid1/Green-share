@@ -2,9 +2,14 @@ import { createContext, useContext, useEffect, useState } from "react";
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut
 } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  setDoc
+} from "firebase/firestore";
 import { auth, db } from "../firebase";
 
 const AuthContext = createContext(null);
@@ -25,9 +30,6 @@ export function AuthProvider({ children }) {
               email: firebaseUser.email,
               ...userDoc.data()
             });
-          } else {
-            setUser(null);
-            await signOut(auth);
           }
         } catch (error) {
           console.error("Error loading user profile:", error);
@@ -43,6 +45,7 @@ export function AuthProvider({ children }) {
     return () => unsubscribe();
   }, []);
 
+  // Existing login functionality
   const login = async (email, password) => {
     const result = await signInWithEmailAndPassword(auth, email, password);
 
@@ -53,19 +56,53 @@ export function AuthProvider({ children }) {
       throw new Error("User profile not found.");
     }
 
-    return {
+    const userData = {
       uid: result.user.uid,
       email: result.user.email,
       ...userDoc.data()
     };
+
+    setUser(userData);
+
+    return userData;
   };
 
+  // New Worker registration functionality
+  const register = async (name, email, password) => {
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    const userData = {
+      uid: result.user.uid,
+      email: result.user.email,
+      name: name.trim(),
+      role: "worker"
+    };
+
+    await setDoc(doc(db, "users", result.user.uid), {
+      name: name.trim(),
+      email: email.trim(),
+      role: "worker",
+      createdAt: new Date()
+    });
+
+    setUser(userData);
+
+    return userData;
+  };
+
+  // Existing logout functionality
   const logout = async () => {
     await signOut(auth);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider
+      value={{ user, login, register, logout, loading }}
+    >
       {children}
     </AuthContext.Provider>
   );

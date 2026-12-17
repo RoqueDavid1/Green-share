@@ -17,6 +17,9 @@ export default function HomePage() {
           <Link to="/login" className="home-login">
             Sign In
           </Link>
+          <Link to="/register" className="home-login">
+  Sign Up
+</Link>
         </nav>
       </header>
 

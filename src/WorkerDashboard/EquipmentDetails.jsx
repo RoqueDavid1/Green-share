@@ -221,6 +221,89 @@ transaction.set(availabilityRef, {
 
       <h1>{item.name}</h1>
       <p>{item.description}</p>
+      {item.name === 'Lawn Mower' && (
+  <div className="equipment-gallery">
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/lawn-mower/01-manual-reel-mower.jpg"
+        alt="Manual reel lawn mower"
+      />
+      <h3>Manual Reel Mower</h3>
+      <p>A push-powered mower that uses rotating blades to cut grass. It requires no electricity or fuel and is suitable for smaller lawns.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/lawn-mower/02-corded-electric-mower.jpg"
+        alt="Corded electric lawn mower"
+      />
+      <h3>Corded Electric Mower</h3>
+      <p>An electrically powered mower connected to a mains socket. It offers consistent cutting power and is ideal for gardens with nearby outdoor power access.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/lawn-mower/03-cordless-battery-mower.jpg"
+        alt="Cordless battery lawn mower"
+      />
+      <h3>Cordless Battery Mower</h3>
+      <p>A rechargeable battery-powered mower that offers freedom of movement without a trailing cable. Suitable for small and medium-sized gardens.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/lawn-mower/04-petrol-lawn-mower.jpg"
+        alt="Petrol lawn mower"
+      />
+      <h3>Petrol Lawn Mower</h3>
+      <p>A fuel-powered mower that provides strong cutting performance and is suitable for larger gardens and areas without convenient electrical access.</p>
+    </div>
+
+  </div>
+)}
+
+{item.name === 'Hedge Trimmer' && (
+  <div className="equipment-gallery">
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/hedge-trimmer/01-petrol-hedge-trimmer.jpg"
+        alt="Petrol hedge trimmer"
+      />
+      <h3>Petrol Hedge Trimmer</h3>
+      <p>A powerful fuel-powered hedge trimmer, suitable for larger gardens and tougher hedges.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/hedge-trimmer/02-electric-hedge-trimmer.jpg"
+        alt="Electric hedge trimmer"
+      />
+      <h3>Electric Hedge Trimmer</h3>
+      <p>A lightweight electric hedge trimmer, ideal for smaller gardens and regular trimming.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/hedge-trimmer/03-cordless-hedge-trimmer.jpg"
+        alt="Cordless hedge trimmer"
+      />
+      <h3>Cordless Hedge Trimmer</h3>
+      <p>A rechargeable battery-powered trimmer offering freedom of movement without a trailing cable.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/hedge-trimmer/04-telescopic-hedge-trimmer.jpg"
+        alt="Telescopic hedge trimmer"
+      />
+      <h3>Telescopic Hedge Trimmer</h3>
+      <p>An extendable hedge trimmer designed to reach taller hedges without needing a ladder.</p>
+    </div>
+
+  </div>
+)}
 
       <ul>
         <li>Category: {item.category}</li>
