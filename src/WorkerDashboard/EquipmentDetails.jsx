@@ -305,6 +305,89 @@ transaction.set(availabilityRef, {
   </div>
 )}
 
+{item.name === 'Pressure Washer' && (
+  <div className="equipment-gallery">
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/pressure-washer/01-petrol-pressure-washer.jpg"
+        alt="Petrol pressure washer"
+      />
+      <h3>Petrol Pressure Washer</h3>
+      <p>A powerful fuel-powered pressure washer designed for demanding outdoor cleaning tasks, including patios, driveways and larger surfaces.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/pressure-washer/02-electric-pressure-washer.jpg"
+        alt="Electric pressure washer"
+      />
+      <h3>Electric Pressure Washer</h3>
+      <p>An electrically powered pressure washer suitable for regular household cleaning, garden furniture, paths and smaller outdoor areas.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/pressure-washer/03-cordless-pressure-washer.jpg"
+        alt="Cordless pressure washer"
+      />
+      <h3>Cordless Pressure Washer</h3>
+      <p>A portable battery-powered pressure washer offering greater flexibility for cleaning areas without a nearby mains power connection.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/pressure-washer/04-compact-pressure-washer.jpg"
+        alt="Compact pressure washer"
+      />
+      <h3>Compact Pressure Washer</h3>
+      <p>A lightweight, space-saving pressure washer designed for convenient storage and lighter cleaning jobs around the home and garden.</p>
+    </div>
+
+  </div>
+)}
+
+{item.name === 'Cordless Drill' && (
+  <div className="equipment-gallery">
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/cordless-drill/01-dewalt-cordless-drill.jpg"
+        alt="DeWalt cordless drill"
+      />
+      <h3>DeWalt Cordless Drill</h3>
+      <p>A powerful, versatile cordless drill designed for drilling holes and driving screws into wood, metal and other materials. Suitable for general DIY and home improvement projects.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/cordless-drill/02-makita-cordless-drill.jpg"
+        alt="Makita cordless drill"
+      />
+      <h3>Makita Cordless Drill</h3>
+      <p>A reliable, battery-powered drill offering a good balance of power, precision and comfort. Ideal for furniture assembly, household repairs and regular DIY tasks.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/cordless-drill/03-milwaukee-cordless-drill.jpg"
+        alt="Milwaukee cordless drill"
+      />
+      <h3>Milwaukee Cordless Drill</h3>
+      <p>A heavy-duty cordless drill designed for demanding drilling and fastening tasks. Its robust construction makes it suitable for more intensive DIY and professional applications.</p>
+    </div>
+
+    <div className="equipment-image-card">
+      <img
+        src="/images/cordless-drill/04-ryobi-cordless-drill.jpg"
+        alt="Ryobi cordless drill"
+      />
+      <h3>Ryobi Cordless Drill</h3>
+      <p>A lightweight and user-friendly cordless drill suitable for everyday household projects, assembling furniture and carrying out basic repairs.</p>
+    </div>
+
+  </div>
+)}
       <ul>
         <li>Category: {item.category}</li>
         <li>Condition: {item.condition}</li>
